@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación de Autenticidad</title>
+    <style>
+        body { font-family: 'Helvetica Neue', sans-serif; background-color: #f4f4f4; text-align: center; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 400px; margin: 0 auto; }
+        input { padding: 10px; font-size: 18px; width: 80%; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; text-align: center; letter-spacing: 5px;}
+        button { background-color: #0056b3; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 5px; cursor: pointer; width: 100%; }
+        button:hover { background-color: #004494; }
+        .hidden { display: none; }
+        .success { color: #28a745; font-weight: bold; font-size: 1.2em; }
+        .fail { color: #dc3545; font-weight: bold; }
+        .lote-info { margin-top: 20px; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 5px; font-size: 0.9em;}
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div id="paso-1">
+            <h3>Botella Detectada</h3>
+            <p id="label-uid" style="font-weight: bold; font-size: 1.5em; color: #333;">...</p>
+            <p>Para verificar la autenticidad del contenido, ingresa el <strong>Código de Seguridad (PIN)</strong> ubicado en la etiqueta trasera.</p>
+            
+            <input type="text" id="input-pin" placeholder="Ej: 1234" maxlength="4">
+            <br>
+            <button onclick="verificarCruzada()">Verificar Autenticidad</button>
+            <p id="mensaje-error" class="fail hidden">⚠️ Código incorrecto. Posible falsificación.</p>
+        </div>
+
+        <div id="paso-2" class="hidden">
+            <div style="font-size: 50px;">✅</div>
+            <h2 class="success">Producto Auténtico</h2>
+            <p>El código del envase coincide con el lote de producción.</p>
+            
+            <div class="lote-info">
+                <strong>Detalles del Producto:</strong><br>
+                <ul>
+                    <li>UID Envase: <span id="res-uid"></span></li>
+                    <li>Lote Líquido: <span id="res-lote"></span></li>
+                    <li>Fecha Llenado: <span id="res-fecha"></span></li>
+                    <li>Cliente: <span id="res-cliente"></span></li>
+                </ul>
+            </div>
+            <br>
+            <button onclick="location.reload()">Escanear otra</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. OBTENER UID DE LA URL
+        const params = new URLSearchParams(window.location.search);
+        const uidBotella = params.get('id');
+
+        // 2. BASE DE DATOS SIMULADA (Ahora incluye el 'pin_seguridad')
+        // El 'pin_seguridad' sería el código impreso en la etiqueta o tapa.
+        const baseDeDatos = {
+            'FLAX9J2M3K': { pin: '8821', lote: 'L-Oct24', fecha: '2024-10-27', cliente: 'Florida Drinks' },
+            'FLAB4H7N2P': { pin: '9900', lote: 'L-Oct24', fecha: '2024-10-27', cliente: 'Florida Drinks' },
+            'ILC7728192': { pin: '1234', lote: 'L-Nov01', fecha: '2024-11-01', cliente: 'Industrias La Constancia' }
+        };
+
+        // Inicializar pantalla
+        if (uidBotella) {
+            document.getElementById('label-uid').innerText = uidBotella;
+        } else {
+            document.querySelector('.card').innerHTML = "<h3>Error: Escanea un código QR válido.</h3>";
+        }
+
+        // 3. FUNCIÓN DE VERIFICACIÓN CRUZADA
+        function verificarCruzada() {
+            const inputUsuario = document.getElementById('input-pin').value;
+            const errorMsg = document.getElementById('mensaje-error');
+            
+            // Buscar en la BD
+            const datosReales = baseDeDatos[uidBotella];
+
+            if (datosReales && datosReales.pin === inputUsuario) {
+                // ÉXITO: Coinciden el QR del vidrio y el PIN de la etiqueta
+                mostrarExito(datosReales);
+            } else {
+                // FALLO: El código no coincide o la botella no existe
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function mostrarExito(datos) {
+            document.getElementById('paso-1').classList.add('hidden');
+            document.getElementById('paso-2').classList.remove('hidden');
+            
+            document.getElementById('res-uid').innerText = uidBotella;
+            document.getElementById('res-lote').innerText = datos.lote;
+            document.getElementById('res-fecha').innerText = datos.fecha;
+            document.getElementById('res-cliente').innerText = datos.cliente;
+        }
+    </script>
+</body>
+</html>
